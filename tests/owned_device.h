@@ -1,5 +1,6 @@
 #pragma once
 
+#include "framework/nxtest.h"
 #include "nx/gfx/device.h"
 
 #include <utility>
@@ -44,4 +45,24 @@ private:
   nx::gfx::device_init_error m_error;
 };
 
+/// Whether this machine has no GPU a test can use, the one reason a GPU
+/// case may skip. A device that exists but fails to start is no reason.
+[[nodiscard]] inline bool gpu_absent() {
+  static const bool absent = [] {
+    auto made =
+        nx::gfx::create_device({.application_name = "nx gfx device probe"});
+    if (made) {
+      nx::gfx::destroy_device(made.value());
+      return false;
+    }
+    return made.error().report.failure == device_init_failure::Unsupported;
+  }();
+  return absent;
+}
+
 } // namespace nx::gfx::test
+
+/// A GPU case whose fixture did not come up: a skip on a machine with no
+/// usable GPU, a failure on one that has it.
+#define SKIP_NO_DEVICE()                                                       \
+  SKIP_UNAVAILABLE(::nx::gfx::test::gpu_absent(), "no usable device")

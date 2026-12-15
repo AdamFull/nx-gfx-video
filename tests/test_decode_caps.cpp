@@ -35,7 +35,7 @@ struct TestDevice {
 TEST_CASE("video caps: a decode capability query is coherent and never faults") {
   TestDevice fixture;
   if (!fixture.ready)
-    SKIP("no usable RHI device");
+    SKIP_NO_DEVICE();
 
   const nx::gfx::video::video_codec codecs[] = {
       nx::gfx::video::video_codec::VP9, nx::gfx::video::video_codec::AV1};
@@ -63,7 +63,7 @@ TEST_CASE("video caps: a decode capability query is coherent and never faults") 
 TEST_CASE("video decode: a session and its memory come up, and tear down") {
   TestDevice fixture;
   if (!fixture.ready)
-    SKIP("no usable RHI device");
+    SKIP_NO_DEVICE();
   if (!gfx::native(fixture.device, nx::gfx::video::video_decode_client())
            .valid())
     SKIP("no hardware video-decode queue");
